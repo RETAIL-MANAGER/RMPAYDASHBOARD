@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import com.retailmanager.rmpaydashboard.exceptionControllers.exceptions.EntidadNoExisteException;
 import com.retailmanager.rmpaydashboard.models.rmpayAtTheTable.RMPayAtTheTable_Terminal;
+import com.retailmanager.rmpaydashboard.repositories.RMPayAtTheTableLogsRepository;
 import com.retailmanager.rmpaydashboard.repositories.TerminalPayAtTableRepository;
 import com.retailmanager.rmpaydashboard.services.DTO.RMPayAtTheTable.RMPayAtTheTable_TerminalDTO;
 
@@ -20,6 +21,9 @@ import com.retailmanager.rmpaydashboard.services.DTO.RMPayAtTheTable.RMPayAtTheT
 public class TerminalPayAtTableService implements ITerminalPayAtTableService {
     @Autowired
     private TerminalPayAtTableRepository terminalRepository;
+
+    @Autowired
+    private RMPayAtTheTableLogsRepository logsRepository;
 
     @Autowired
     @Qualifier("mapperbase")
@@ -50,6 +54,7 @@ public class TerminalPayAtTableService implements ITerminalPayAtTableService {
             throw new EntidadNoExisteException("El terminal con ID " + terminalId + " no existe en la Base de datos");
         }
         try {
+            logsRepository.deleteAllByTerminal_TerminalId(terminalId);
             terminalRepository.deleteById(terminalId);
             return ResponseEntity.ok(true);
         } catch (Exception e) {
@@ -113,6 +118,7 @@ public class TerminalPayAtTableService implements ITerminalPayAtTableService {
             throw new EntidadNoExisteException("El terminal con serialNumber " + serialNumber + " no existe en la Base de datos");
         }
         try {
+            logsRepository.deleteAllByTerminal_TerminalId(terminal.get().getTerminalId());
             terminalRepository.deleteById(terminal.get().getTerminalId());
             return ResponseEntity.ok(true);
         } catch (Exception e) {
